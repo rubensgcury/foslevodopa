@@ -8,19 +8,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Gera o PDF do lado do navegador. Se não carregar (offline), o botão cai para a caixa de impressão. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
   --nv:#112F45; --tl:#479691; --tl-esc:#2D5F57; --az:#2D65CD; --azp:#2550A3;
   --azc:#53AEE7; --vd:#5DC069; --vm:#EC2F30; --am:#B3541E;
-  --bg:#F2F7FA; --branco:#fff; --linha:#DDE5EA;
-  --txt:#1E2A32; --txt2:#5C6B75; --txt3:#8A98A2;
+  --bg:#F2F7FA; --branco:#fff; --linha:#D3DDE4;
+  --txt:#16222A; --txt2:#41505A; --txt3:#5A6873;
   --r:10px; --sombra:0 1px 2px rgba(17,47,69,.06), 0 8px 24px rgba(17,47,69,.06);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
   font-family:"Montserrat","Helvetica Neue",Arial,sans-serif;
-  background:var(--bg); color:var(--txt); font-size:15px; line-height:1.5;
+  background:var(--bg); color:var(--txt); font-size:16px; line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:940px; margin:0 auto; padding:0 18px 64px}
@@ -36,7 +38,7 @@ header .sub{font-size:14px; color:#B9C7D2; font-weight:400}
 
 /* ---------- Aviso ---------- */
 .aviso{background:#FDF3EC; border-left:3px solid var(--am); border-radius:0 var(--r) var(--r) 0;
-  padding:12px 16px; font-size:13px; color:#6B3A18; margin-bottom:22px}
+  padding:14px 17px; font-size:14px; line-height:1.55; color:#5E3315; margin-bottom:22px}
 .aviso b{color:var(--am)}
 
 /* ---------- Cartão de etapa ---------- */
@@ -46,16 +48,16 @@ header .sub{font-size:14px; color:#B9C7D2; font-weight:400}
   font-size:13px; font-weight:700; color:#fff; flex:0 0 28px}
 .e1 .bola{background:var(--nv)} .e2 .bola{background:var(--tl)} .e3 .bola{background:var(--az)}
 .e4 .bola{background:var(--azc)} .e5 .bola{background:var(--vd)}
-.cab h2{font-size:16px; font-weight:600; margin:0; letter-spacing:-.01em}
-.cab .dica{font-size:12.5px; color:var(--txt3); font-weight:400; margin-left:auto; text-align:right}
+.cab h2{font-size:17px; font-weight:600; margin:0; letter-spacing:-.01em}
+.cab .dica{font-size:13.5px; color:var(--txt3); font-weight:500; margin-left:auto; text-align:right}
 .corpo{padding:18px 20px}
 
 /* ---------- Formulário ---------- */
-label{display:block; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
-  color:var(--txt3); font-weight:600; margin-bottom:5px}
+label{display:block; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--txt2); font-weight:600; margin-bottom:6px}
 input[type=number], select{
-  width:100%; font-family:inherit; font-size:15px; color:var(--txt);
-  border:1px solid var(--linha); border-radius:7px; padding:9px 11px; background:#fff;
+  width:100%; font-family:inherit; font-size:16px; color:var(--txt);
+  border:1px solid var(--linha); border-radius:7px; padding:10px 12px; background:#fff;
   transition:border-color .15s, box-shadow .15s;
 }
 input[type=number]:focus, select:focus{outline:none; border-color:var(--tl); box-shadow:0 0 0 3px rgba(71,150,145,.15)}
@@ -64,13 +66,13 @@ select{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns
 
 /* linhas de medicamento */
 .linha-med{display:grid; grid-template-columns:1fr 108px 108px 96px 34px; gap:10px; align-items:end; margin-bottom:10px}
-.linha-med .sub{font-size:15px; font-weight:600; color:var(--tl-esc); text-align:right;
-  padding:9px 0; font-variant-numeric:tabular-nums}
-.lixo{border:none; background:none; color:var(--txt3); font-size:19px; cursor:pointer;
-  padding:6px 0; line-height:1; border-radius:6px}
+.linha-med .sub{font-size:16px; font-weight:700; color:var(--tl-esc); text-align:right;
+  padding:10px 0; font-variant-numeric:tabular-nums}
+.lixo{border:none; background:none; color:var(--txt3); font-size:22px; cursor:pointer;
+  padding:6px 4px; line-height:1; border-radius:6px}
 .lixo:hover{color:var(--vm); background:#FDEEEE}
 .mais{border:1px dashed var(--linha); background:none; color:var(--tl-esc); font-family:inherit;
-  font-size:13.5px; font-weight:600; padding:9px 14px; border-radius:7px; cursor:pointer; width:100%}
+  font-size:14.5px; font-weight:600; padding:11px 14px; border-radius:7px; cursor:pointer; width:100%}
 .mais:hover{border-color:var(--tl); background:#F1F8F7}
 
 .dupla{display:grid; grid-template-columns:1fr 1fr; gap:14px}
@@ -79,21 +81,21 @@ select{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns
 /* ---------- Resultados ---------- */
 .res{margin-top:16px; padding:14px 16px; border-radius:8px; background:var(--bg);
   border-left:3px solid var(--nv)}
-.res .rot{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--txt3); font-weight:600}
-.res .val{font-size:27px; font-weight:700; color:var(--nv); line-height:1.15; margin-top:2px;
+.res .rot{font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--txt2); font-weight:600}
+.res .val{font-size:29px; font-weight:700; color:var(--nv); line-height:1.15; margin-top:3px;
   font-variant-numeric:tabular-nums}
-.res .val small{font-size:15px; font-weight:600; color:var(--txt2)}
-.memo{font-size:12.5px; color:var(--txt2); margin-top:8px; line-height:1.6; font-variant-numeric:tabular-nums}
+.res .val small{font-size:16px; font-weight:600; color:var(--txt2)}
+.memo{font-size:13.5px; color:var(--txt2); margin-top:9px; line-height:1.65; font-variant-numeric:tabular-nums}
 
 .res-grande{background:var(--tl); border:none; border-radius:8px; padding:20px 22px; margin-top:16px; color:#fff}
-.res-grande .rot{color:rgba(255,255,255,.8)}
-.res-grande .val{color:#fff; font-size:44px; letter-spacing:-.02em}
-.res-grande .val small{color:rgba(255,255,255,.85); font-size:19px}
-.res-grande .memo{color:rgba(255,255,255,.9)}
-.res-grande .memo code{background:rgba(0,0,0,.16); padding:2px 6px; border-radius:4px; font-family:inherit}
+.res-grande .rot{color:rgba(255,255,255,.88)}
+.res-grande .val{color:#fff; font-size:46px; letter-spacing:-.02em}
+.res-grande .val small{color:rgba(255,255,255,.9); font-size:20px}
+.res-grande .memo{color:#fff; font-size:13.5px}
+.res-grande .memo code{background:rgba(0,0,0,.22); padding:3px 7px; border-radius:4px; font-family:inherit}
 
-.flag{display:flex; gap:9px; align-items:flex-start; font-size:13px; padding:11px 14px;
-  border-radius:7px; margin-top:10px; line-height:1.5}
+.flag{display:flex; gap:10px; align-items:flex-start; font-size:14px; padding:12px 15px;
+  border-radius:7px; margin-top:10px; line-height:1.55}
 .flag b{font-weight:600}
 .flag.al{background:#FDF3EC; color:#6B3A18} .flag.al .pt{color:var(--am)}
 .flag.er{background:#FDEEEE; color:#7A1F1F} .flag.er .pt{color:var(--vm)}
@@ -102,36 +104,38 @@ select{appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns
 .flag .pt{font-weight:700; flex:0 0 auto}
 
 /* ---------- Sliders ---------- */
-.sl-linha{display:grid; grid-template-columns:170px 1fr 118px; gap:16px; align-items:center; padding:12px 0}
+.sl-linha{display:grid; grid-template-columns:190px 1fr 132px; gap:18px; align-items:center; padding:16px 0}
 .sl-linha + .sl-linha{border-top:1px solid var(--linha)}
-.sl-nome{font-size:14px; font-weight:600}
-.sl-nome span{display:block; font-size:11.5px; color:var(--txt3); font-weight:400; margin-top:1px}
-input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:5px; border-radius:99px; background:var(--linha)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:19px; height:19px; border-radius:50%;
-  background:#fff; border:2.5px solid var(--vd); cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.18)}
-input[type=range]::-moz-range-thumb{width:19px; height:19px; border-radius:50%; background:#fff;
-  border:2.5px solid var(--vd); cursor:pointer}
+.sl-nome{font-size:15px; font-weight:600}
+.sl-nome span{display:block; font-size:13px; color:var(--txt2); font-weight:400; margin-top:2px; line-height:1.4}
+input[type=range]{width:100%; -webkit-appearance:none; appearance:none; height:7px; border-radius:99px;
+  background:var(--linha); margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:26px; height:26px; border-radius:50%;
+  background:#fff; border:3px solid var(--vd); cursor:pointer; box-shadow:0 1px 5px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; background:#fff;
+  border:3px solid var(--vd); cursor:pointer}
 input[type=range].alta::-webkit-slider-thumb{border-color:var(--az)}
 input[type=range].alta::-moz-range-thumb{border-color:var(--az)}
 .sl-val{text-align:right; font-variant-numeric:tabular-nums}
-.sl-val b{font-size:20px; font-weight:700; color:var(--nv); display:block; line-height:1.15}
-.sl-val span{font-size:11.5px; color:var(--txt3)}
+.sl-val b{font-size:24px; font-weight:700; color:var(--nv); display:block; line-height:1.15}
+.sl-val b::after{content:" mL/h"; font-size:13px; font-weight:600; color:var(--txt2)}
+.sl-val span{font-size:14.5px; color:var(--txt); font-weight:600}
 
 /* ---------- Resumo ---------- */
 .resumo{background:var(--nv); border-radius:var(--r); padding:22px 20px; color:#fff; margin-top:24px}
-.resumo h2{font-size:16px; font-weight:600; margin:0 0 3px}
-.resumo .leg{font-size:12.5px; color:#8FA6B8; margin-bottom:16px}
+.resumo h2{font-size:17px; font-weight:600; margin:0 0 3px}
+.resumo .leg{font-size:13.5px; color:#B0C4D2; margin-bottom:16px}
 .grade{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
-.card{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1);
-  border-radius:8px; padding:13px 15px}
-.card .rot{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#8FA6B8; font-weight:600}
-.card .v{font-size:22px; font-weight:700; margin-top:3px; font-variant-numeric:tabular-nums; line-height:1.2}
-.card .v small{font-size:12.5px; font-weight:500; color:#B9C7D2}
-.card .n{font-size:11.5px; color:#8FA6B8; margin-top:2px}
+.card{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.13);
+  border-radius:8px; padding:14px 16px}
+.card .rot{font-size:11.5px; letter-spacing:.09em; text-transform:uppercase; color:#AFC5D4; font-weight:600}
+.card .v{font-size:24px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; line-height:1.2}
+.card .v small{font-size:13.5px; font-weight:500; color:#CBD8E2}
+.card .n{font-size:12.5px; color:#AFC5D4; margin-top:3px; line-height:1.45}
 .card.tl{border-color:rgba(71,150,145,.5)} .card.tl .v{color:#7FD3CE}
 
 .acoes{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap}
-.btn{font-family:inherit; font-size:14px; font-weight:600; padding:11px 18px; border-radius:7px;
+.btn{font-family:inherit; font-size:15px; font-weight:600; padding:13px 20px; border-radius:7px;
   border:none; cursor:pointer; transition:filter .15s}
 .btn:hover{filter:brightness(1.08)}
 .btn-p{background:var(--tl); color:#fff}
@@ -139,35 +143,88 @@ input[type=range].alta::-moz-range-thumb{border-color:var(--az)}
 
 /* ---------- Detalhes / tabela ---------- */
 details{margin-top:14px; border-top:1px solid var(--linha); padding-top:12px}
-summary{cursor:pointer; font-size:13px; font-weight:600; color:var(--tl-esc); list-style:none}
+summary{cursor:pointer; font-size:14.5px; font-weight:600; color:var(--tl-esc); list-style:none; padding:4px 0}
 summary::-webkit-details-marker{display:none}
 summary::before{content:"▸ "; color:var(--tl)}
 details[open] summary::before{content:"▾ "}
-table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px}
-th{text-align:left; font-weight:600; color:var(--txt3); font-size:10.5px; letter-spacing:.07em;
-  text-transform:uppercase; padding:6px 8px; border-bottom:1px solid var(--linha)}
-td{padding:5px 8px; border-bottom:1px solid #EEF2F5; font-variant-numeric:tabular-nums}
+table{width:100%; border-collapse:collapse; font-size:14px; margin-top:10px}
+th{text-align:left; font-weight:600; color:var(--txt2); font-size:11.5px; letter-spacing:.07em;
+  text-transform:uppercase; padding:8px; border-bottom:1px solid var(--linha)}
+td{padding:7px 8px; border-bottom:1px solid #E7EDF1; font-variant-numeric:tabular-nums}
 tr.hl td{background:#E8F4F3; font-weight:700; color:var(--tl-esc)}
 
 footer{margin-top:30px; padding-top:20px; border-top:1px solid var(--linha);
-  font-size:12px; color:var(--txt3); line-height:1.7}
+  font-size:13px; color:var(--txt2); line-height:1.7}
 footer b{color:var(--txt2)}
 footer a{color:var(--tl-esc)}
 
 @media (max-width:760px){
-  .linha-med{grid-template-columns:1fr 1fr; gap:8px}
-  .linha-med .sub{grid-column:1/2; text-align:left}
-  .linha-med .lixo{grid-column:2/3; justify-self:end}
+  .wrap{padding:0 14px 56px}
+  .corpo{padding:16px}
+  .linha-med{grid-template-columns:1fr auto; gap:10px}
+  .linha-med > div:first-child{grid-column:1/3}
+  .linha-med .sub{grid-column:1/2; text-align:left; font-size:17px; padding:4px 0}
+  .linha-med .lixo{grid-column:2/3; justify-self:end; font-size:26px}
   .dupla,.tripla{grid-template-columns:1fr}
   .grade{grid-template-columns:1fr 1fr}
-  .sl-linha{grid-template-columns:1fr; gap:6px}
-  .sl-val{text-align:left}
-  header h1{font-size:21px}
-  .res-grande .val{font-size:36px}
+  .sl-linha{grid-template-columns:1fr; gap:2px; padding:18px 0}
+  .sl-val{text-align:left; display:flex; align-items:baseline; gap:12px; margin-top:2px}
+  .sl-val b{font-size:27px}
+  .sl-val span{font-size:15px}
+  input[type=range]{margin:14px 0}
+  header h1{font-size:22px}
+  .cab .dica{display:none}
+  .res-grande .val{font-size:38px}
+  .btn{width:100%; text-align:center}
 }
+/* ---------- Folha para PDF / impressão ---------- */
+#folha{display:none}
 @media print{
-  body{background:#fff} header{background:#fff; color:#000} .acoes,.mais,.lixo{display:none}
-  .etapa{box-shadow:none; border:1px solid #ccc}
+  @page{size:A4; margin:16mm 15mm}
+  body{background:#fff; font-size:10.5pt}
+  body > header, body > .wrap{display:none !important}
+  #folha{display:block; color:#000}
+
+  .f-cab{display:flex; justify-content:space-between; align-items:flex-start; gap:8mm;
+    border-bottom:2.5px solid var(--tl); padding-bottom:2.5mm; margin-bottom:4mm}
+  .f-marca{font-size:8pt; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--tl-esc); font-weight:700}
+  #folha h1{font-size:13.5pt; font-weight:600; margin:1.5mm 0 0; color:var(--nv);
+    letter-spacing:-.015em; line-height:1.25}
+  #folha h1 span{display:block; font-size:9pt; font-weight:400; color:#444; margin-top:1mm; line-height:1.4}
+  .f-data{font-size:9pt; color:#444; text-align:right; line-height:1.6; white-space:nowrap; flex:0 0 auto}
+
+  #folha h2{font-size:8.5pt; letter-spacing:.16em; text-transform:uppercase; color:var(--tl-esc);
+    font-weight:700; margin:4.5mm 0 1.5mm; border-bottom:.5pt solid #BBB; padding-bottom:1mm}
+  #folha table{width:100%; border-collapse:collapse; font-size:9.8pt}
+  #folha th{text-align:left; font-size:7.8pt; letter-spacing:.06em; text-transform:uppercase;
+    color:#555; font-weight:600; padding:1.2mm 2mm; border-bottom:.5pt solid #999}
+  #folha td{padding:1.4mm 2mm; border-bottom:.4pt solid #DDD; vertical-align:middle}
+  #folha td.n{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  #folha tr.tot td{border-top:1pt solid #666; border-bottom:none; font-weight:700; padding-top:2mm}
+
+  .f-bomba td.k{width:34%; color:#333}
+  .f-bomba td.v{width:20%; font-weight:700; font-size:11pt; font-variant-numeric:tabular-nums;
+    color:var(--nv); white-space:nowrap}
+  .f-bomba td.o{color:#555; font-size:8.6pt; line-height:1.4}
+  .f-bomba tr.destaque-l td{background:#E8F4F3}
+
+  .f-param{font-size:9.8pt; line-height:1.7}
+  .f-param b{font-weight:700}
+  .f-formula{margin-top:3.5mm; padding:2.2mm 3.5mm; background:#F2F7FA; border-left:2.5px solid var(--tl);
+    font-size:8.6pt; line-height:1.55; color:#333}
+  .f-aviso{margin-top:3mm; padding:2.2mm 3.5mm; font-size:8.4pt; line-height:1.5;
+    border-left:2.5px solid #B3541E; background:#FDF3EC; color:#5E3315}
+  .f-aviso.er{border-left-color:#C62828; background:#FDEEEE; color:#7A1F1F}
+  .f-aviso b{font-weight:700; text-transform:uppercase; font-size:7.4pt; letter-spacing:.1em;
+    display:block; margin-bottom:.8mm}
+  .f-pauta{margin-top:1mm}
+  .f-pauta i{display:block; border-bottom:.25pt solid #C8C8C8; height:5.5mm}
+  .f-assin{margin-top:4mm; display:flex; gap:10mm; font-size:8.6pt; color:#444}
+  .f-assin div{flex:1; border-top:.6pt solid #888; padding-top:1.2mm}
+  .f-rod{margin-top:3.5mm; padding-top:1.8mm; border-top:.5pt solid #CCC;
+    font-size:6.8pt; line-height:1.42; color:#555}
+  .f-rod b{color:#333}
 }
 </style>
 </head>
@@ -214,6 +271,9 @@ footer a{color:var(--tl-esc)}
     </div>
 
     <div class="flag inf"><span class="pt">i</span><span>
+      <b>A fração segue o que dá para partir de verdade:</b> o 100/25 BD e o 200/50 aceitam quartos
+      (0,25 · 0,5 · 0,75); o dispersível e o DR, só metades; o HBS é cápsula e não se corta.
+      A miligramagem sai do nome da apresentação — não se digita dose.<br><br>
       <b>Não entram no EL:</b> agonistas dopaminérgicos, inibidores da MAO-B e amantadina.
       A levodopa de comprimido combinado com iCOMT conta como liberação imediata e entra na soma
       <b>antes</b> da multiplicação — o fator da COMT é aplicado uma única vez, ao total.
@@ -349,8 +409,16 @@ footer a{color:var(--tl-esc)}
   </div>
   <div class="acoes">
     <button class="btn btn-p" id="copiar">Copiar para o prontuário</button>
+    <button class="btn btn-s" id="pdf">Salvar em PDF</button>
     <button class="btn btn-s" id="imprimir">Imprimir</button>
     <button class="btn btn-s" id="limpar">Limpar tudo</button>
+  </div>
+  <div class="leg" style="margin:12px 0 0">
+    <b style="color:#CBD8E2">Copiar</b> devolve o cálculo em texto, pronto para colar no prontuário. &nbsp;·&nbsp;
+    <b style="color:#CBD8E2">Salvar em PDF</b> baixa a folha direto, sem passar pela impressora. &nbsp;·&nbsp;
+    <b style="color:#CBD8E2">Imprimir</b> abre a caixa de impressão.<br>
+    A folha sai como documento de conferência, com o cálculo por extenso e campos em branco para
+    preencher à mão — sem nenhum dado de paciente dentro do arquivo.
   </div>
 </div>
 
@@ -370,21 +438,69 @@ footer a{color:var(--tl-esc)}
 
 </div>
 
+<!-- Folha que sai no PDF / na impressão. Invisível na tela. -->
+<div id="folha">
+  <div class="f-cab">
+    <div>
+      <div class="f-marca">Clínica DM Plus · Neurologia</div>
+      <h1>Conversão para foslevodopa/foscarbidopa
+        <span>Infusão subcutânea contínua · método da bula Anvisa, registro 198600023</span></h1>
+    </div>
+    <div class="f-data" id="f-data"></div>
+  </div>
+
+  <h2>Regime oral de partida</h2>
+  <table><thead><tr>
+    <th>Apresentação</th><th class="n">Por tomada</th><th class="n">Tomadas/dia</th><th class="n">Equivalente</th>
+  </tr></thead><tbody id="f-meds"></tbody></table>
+
+  <h2>Parâmetros do cálculo</h2>
+  <div class="f-param" id="f-param"></div>
+
+  <h2>Programação da bomba — Vyafuser</h2>
+  <table class="f-bomba"><tbody id="f-bomba"></tbody></table>
+
+  <div id="f-avisos"></div>
+  <div class="f-formula" id="f-formula"></div>
+
+  <h2>Observações</h2>
+  <div class="f-pauta"><i></i><i></i><i></i></div>
+
+  <div class="f-assin">
+    <div>Paciente (preencher à mão)</div>
+    <div>Conferido por</div>
+    <div>Data</div>
+  </div>
+
+  <div class="f-rod">
+    <b>Esta folha não contém identificação de paciente</b> — a calculadora não guarda, não envia e não
+    grava nenhum dado. Qualquer identificação é anotada à mão por quem imprime.<br>
+    Ferramenta de apoio à decisão: não substitui o julgamento clínico individual nem a bula aprovada do
+    medicamento. A responsabilidade pela prescrição é do médico assistente.
+    Confira cada valor na tela do dispositivo antes de liberar o paciente.<br>
+    Calculadora de dose foslevodopa/foscarbidopa · Clínica DM Plus · rubensgcury.github.io/foslevodopa ·
+    Responsável técnico Dr. Rubens Gisbert Cury, CRM/SP 131445 · RQE 64840 · Licença CC BY-NC-ND 4.0.
+  </div>
+</div>
+
 <script>
 "use strict";
 
 /* ---------- Fatores da Etapa 1 ---------- */
+/* v = fator da Etapa 1 (imediata 1 · prolongada 0,75)
+   d = mg de levodopa por unidade  ·  0 = opção "Outra", digita-se mg
+   p = menor fração administrável  ·  u = comprimido ou cápsula
+   O passo reflete como o comprimido pode ser partido de verdade:
+   cápsula não se corta, e nem todo comprimido tem sulco em cruz. */
 var FORMULACOES = [
-  {v:"1",    t:"Levodopa/benserazida — liberação imediata"},
-  {v:"1",    t:"Levodopa/benserazida dispersível (BD)"},
-  {v:"0.75", t:"Levodopa/benserazida — liberação prolongada (HBS)"},
-  {v:"1",    t:"Levodopa/benserazida + entacapona (comprimidos separados)"},
-  {v:"1",    t:"Levodopa/carbidopa — liberação imediata"},
-  {v:"0.75", t:"Levodopa/carbidopa — liberação prolongada"},
-  {v:"1",    t:"Levodopa/carbidopa/entacapona — comprimido único"},
-  {v:"1",    t:"Suspensão enteral de levodopa/carbidopa"},
-  {v:"1",    t:"Outra — liberação imediata"},
-  {v:"0.75", t:"Outra — liberação prolongada / controlada"}
+  {v:"1",    d:100, p:0.25, u:"Comp.", t:"Levodopa/benserazida 100/25 mg BD"},
+  {v:"1",    d:100, p:0.5,  u:"Comp.", t:"Levodopa/benserazida 100/25 mg dispersível"},
+  {v:"0.75", d:100, p:1,    u:"Cáps.", t:"Levodopa/benserazida 100/25 mg HBS"},
+  {v:"1",    d:200, p:0.25, u:"Comp.", t:"Levodopa/benserazida 200/50 mg"},
+  {v:"0.75", d:200, p:0.5,  u:"Comp.", t:"Levodopa/benserazida 200/50 mg DR"},
+  {v:"1",    d:250, p:0.5,  u:"Comp.", t:"Levodopa/carbidopa 250/25 mg"},
+  {v:"1",    d:0,   p:10,   u:"",      t:"Outra — liberação imediata"},
+  {v:"0.75", d:0,   p:10,   u:"",      t:"Outra — liberação prolongada / controlada"}
 ];
 
 var FAIXAS = [
@@ -404,32 +520,58 @@ function n1(x){ return x.toFixed(1).replace(".",","); }
 function nm(x){ return x.toLocaleString("pt-BR",{maximumFractionDigits:1}); }
 
 /* ---------- Linhas de medicamento ---------- */
-function novaLinha(dose, tomadas, idxForm){
+function novaLinha(qtd, tomadas, idxForm){
   var d = document.createElement("div");
   d.className = "linha-med";
   var ops = FORMULACOES.map(function(f,i){
     return '<option value="'+f.v+'"'+(i===idxForm?" selected":"")+'>'+f.t+'</option>';
   }).join("");
   d.innerHTML =
-    '<div><label>Medicamento</label><select class="f-form">'+ops+'</select></div>'+
-    '<div><label>Levodopa (mg)</label><input type="number" class="f-dose" min="0" step="12.5" value="'+dose+'"></div>'+
+    '<div><label>Apresentação</label><select class="f-form">'+ops+'</select></div>'+
+    '<div><label class="lb-qtd">Comp. por tomada</label>'+
+      '<input type="number" class="f-qtd" value="'+qtd+'"></div>'+
     '<div><label>Tomadas/dia</label><input type="number" class="f-tom" min="0" max="24" step="1" value="'+tomadas+'"></div>'+
     '<div class="sub">—</div>'+
     '<button class="lixo" title="remover">&times;</button>';
   d.querySelector(".lixo").onclick = function(){
     if($("meds").children.length > 1){ d.remove(); calcular(); }
   };
+  d.querySelector(".f-form").addEventListener("change", function(){ ajustarCampo(d); });
   d.addEventListener("input", calcular);
   d.addEventListener("change", calcular);
+  ajustarCampo(d);
   return d;
+}
+
+/* Ajusta rótulo, passo e valor do campo do meio conforme a apresentação escolhida.
+   Apresentação nomeada → conta em comprimidos/cápsulas, no menor pedaço que dá para partir.
+   "Outra" → não traz dosagem no nome, então pede miligramas, de 10 em 10. */
+function ajustarCampo(d){
+  var f   = FORMULACOES[d.querySelector(".f-form").selectedIndex];
+  var lb  = d.querySelector(".lb-qtd"), inp = d.querySelector(".f-qtd");
+  var v   = parseFloat(inp.value) || 0;
+  var eraMg = inp.step === "10";
+  if(f.d){
+    lb.textContent = f.u + " por tomada";
+    inp.step = String(f.p); inp.min = String(f.p);
+    if(eraMg) v = 1;                                  /* vinha de miligramas */
+    v = Math.round(v / f.p) * f.p;                    /* encaixa no menor pedaço possível */
+    if(v < f.p) v = f.p;
+    inp.value = String(Math.round(v * 100) / 100);
+  } else {
+    lb.textContent = "Levodopa por dose (mg)";
+    inp.step = "10"; inp.min = "0";
+    if(!eraMg) v = 100;                               /* vinha de comprimidos */
+    inp.value = String(Math.round(v / 10) * 10);
+  }
 }
 
 function semear(){
   $("meds").innerHTML = "";
-  $("meds").appendChild(novaLinha(100, 5, 0));
+  $("meds").appendChild(novaLinha(1, 5, 0));
 }
 
-$("add").onclick = function(){ $("meds").appendChild(novaLinha(100, 1, 0)); calcular(); };
+$("add").onclick = function(){ $("meds").appendChild(novaLinha(1, 1, 0)); calcular(); };
 
 /* ---------- Tabela de faixas ---------- */
 (function(){
@@ -444,15 +586,28 @@ $("add").onclick = function(){ $("meds").appendChild(novaLinha(100, 1, 0)); calc
 /* ---------- Cálculo ---------- */
 function calcular(){
   /* Etapa 1 */
-  var bruto = 0, partes = [];
+  var bruto = 0, partes = [], linhas = [];
   Array.prototype.forEach.call($("meds").children, function(l){
-    var fator = parseFloat(l.querySelector(".f-form").value);
-    var dose  = parseFloat(l.querySelector(".f-dose").value) || 0;
-    var tom   = parseFloat(l.querySelector(".f-tom").value)  || 0;
+    var sel   = l.querySelector(".f-form");
+    var f     = FORMULACOES[sel.selectedIndex];
+    var fator = parseFloat(sel.value);
+    var mgUn  = f.d;                                       /* 0 = opção "Outra" */
+    var qtd   = parseFloat(l.querySelector(".f-qtd").value) || 0;
+    var tom   = parseFloat(l.querySelector(".f-tom").value) || 0;
+    var dose  = mgUn ? mgUn * qtd : qtd;                   /* mg de levodopa por tomada */
     var sub   = dose * tom * fator;
     bruto += sub;
     l.querySelector(".sub").textContent = sub ? nm(sub) + " mg" : "—";
-    if(sub) partes.push(nm(dose)+" × "+tom+(fator!==1 ? " × 0,75" : ""));
+    if(sub){
+      partes.push(nm(dose)+" mg × "+tom+(fator!==1 ? " × 0,75" : ""));
+      linhas.push({
+        nome: f.t,
+        qtd:  mgUn ? nm(qtd) + " " + (f.u === "Cáps." ? "cáps." : "comp.") + " (" + nm(dose) + " mg)"
+                   : nm(dose) + " mg",
+        tom:  tom,
+        sub:  nm(sub) + " mg" + (fator !== 1 ? " *" : "")
+      });
+    }
   });
 
   var comt = parseFloat($("comt").value);
@@ -508,6 +663,9 @@ function calcular(){
   $("flags-taxa").innerHTML = fl.map(function(f){
     return '<div class="flag '+f[0]+'"><span class="pt">'+f[1]+'</span><span>'+f[2]+'</span></div>';
   }).join("");
+  /* os mesmos avisos, em texto puro, para irem junto no PDF e na impressão */
+  var avisos = fl.filter(function(f){ return f[0] !== "ok"; })
+                 .map(function(f){ return [f[0], f[2].replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()]; });
 
   /* Etapa 3 */
   var atS = $("ataque").options[$("ataque").selectedIndex];
@@ -535,6 +693,9 @@ function calcular(){
   $("flags-alt").innerHTML = fa.map(function(f){
     return '<div class="flag '+f[0]+'"><span class="pt">'+f[1]+'</span><span>'+f[2]+'</span></div>';
   }).join("");
+  fa.forEach(function(f){
+    avisos.push([f[0], f[2].replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim()]);
+  });
 
   /* Resumo */
   $("c-basal").innerHTML   = el ? n2(taxa)+'<small> mL/h</small>' : '—<small> mL/h</small>';
@@ -544,7 +705,7 @@ function calcular(){
   $("c-alta").innerHTML    = (el && pA) ? n2(tA)+'<small> mL/h</small>' : '—';
   $("c-alta-n").textContent  = pA ? "+"+pA+"% · programar 1 h antes" : "desativada";
   $("c-ataque").innerHTML  = at ? atTxt.replace(" mL",'<small> mL</small>') : '—';
-  $("c-extra").innerHTML   = ex ? n1(ex).replace(".",",")+'<small> mL</small>' : '—';
+  $("c-extra").innerHTML   = ex ? n2(ex)+'<small> mL</small>' : '—';
 
   var fr = el ? Math.ceil(el / 1700) : 0;
   $("c-frascos").innerHTML = el ? fr + '<small> por dia</small>' : '—';
@@ -554,7 +715,67 @@ function calcular(){
 
   window.__resumo = {el:el, bruto:bruto, comt:comt, comtNome:comtNome, vig:vig, frac:frac,
     taxa:taxa, el16:el16, faixa:(iF>=0?FAIXAS[iF][2]:""), atTxt:atTxt, ex:ex,
-    pB:pB, tB:tB, pA:pA, tA:tA, fr:fr};
+    pB:pB, tB:tB, pA:pA, tA:tA, fr:fr, linhas:linhas, avisos:avisos,
+    temLP:linhas.some(function(x){return /\*$/.test(x.sub);})};
+
+  montarFolha();
+}
+
+/* ---------- Folha do PDF ---------- */
+function montarFolha(){
+  var r = window.__resumo; if(!r) return;
+  var hoje = new Date();
+
+  $("f-data").innerHTML = hoje.toLocaleDateString("pt-BR",
+    {day:"2-digit", month:"long", year:"numeric"}) + "<br>" +
+    hoje.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+
+  $("f-meds").innerHTML = r.linhas.map(function(x){
+    return "<tr><td>"+x.nome+"</td><td class='n'>"+x.qtd+"</td><td class='n'>"+x.tom+
+           "</td><td class='n'>"+x.sub+"</td></tr>";
+  }).join("") +
+  (r.el ? "<tr class='tot'><td colspan='3'>Equivalente de levodopa" +
+      (r.comt !== 1 ? " · soma " + nm(r.bruto) + " mg × " + n2(r.comt) + " (" + r.comtNome + ")" : "") +
+      "</td><td class='n'>" + nm(r.el) + " mg</td></tr>" : "");
+
+  $("f-param").innerHTML = r.el
+    ? "Horas de vigília: <b>" + r.vig + " h</b>&nbsp; · &nbsp;Fração do EL convertida: <b>" +
+      Math.round(r.frac*100) + "%</b>" +
+      (r.frac !== 1 ? " (conversão reduzida — " + nm(r.el*r.frac) + " mg)" : "") +
+      "<br>Conferência pela tabela da bula: EL ajustado para 16 h = <b>" + nm(r.el16) +
+      " mg</b> → faixa <b>" + r.faixa + " mL/h</b>" +
+      (r.temLP ? "<br><span style='font-size:8.5pt;color:#555'>* linha de liberação prolongada, com fator 0,75 aplicado.</span>" : "")
+    : "";
+
+  var bomba = [
+    ["Taxa basal contínua", r.el ? n2(r.taxa) + " mL/h" : "—",
+      r.el ? "programar em incrementos de 0,01 mL/h" : "", true],
+    ["Taxa baixa", (r.el && r.pB) ? n2(r.tB) + " mL/h" : "desativada",
+      r.pB ? "−" + r.pB + "% da basal · iniciar 2–3 h antes de dormir" : "", false],
+    ["Taxa alta", (r.el && r.pA) ? n2(r.tA) + " mL/h" : "desativada",
+      r.pA ? "+" + r.pA + "% da basal · programar 1 h antes" : "", false],
+    ["Dose de ataque", r.atTxt, "bloqueio 3–8 h · usar se iniciar em OFF ou após bomba parada > 3 h", false],
+    ["Dose extra", r.ex ? n2(r.ex) + " mL" : "não programada",
+      r.ex ? n1(r.ex*170) + " mg de levodopa · bloqueio 1–24 h · máx. 1 por hora" : "", false],
+    ["Frascos por dia", r.el ? String(r.fr) : "—",
+      r.el ? "EL de " + nm(r.el) + " mg · 1 frasco = 1.700 mg de levodopa" : "", false]
+  ];
+  $("f-bomba").innerHTML = bomba.map(function(b){
+    return "<tr" + (b[3] ? " class='destaque-l'" : "") + "><td class='k'>" + b[0] +
+           "</td><td class='v'>" + b[1] + "</td><td class='o'>" + b[2] + "</td></tr>";
+  }).join("");
+
+  $("f-avisos").innerHTML = (r.avisos || []).map(function(a){
+    return '<div class="f-aviso ' + (a[0] === "er" ? "er" : "") + '"><b>' +
+           (a[0] === "er" ? "Atenção" : "Observar") + '</b>' + a[1] + '</div>';
+  }).join("");
+
+  $("f-formula").innerHTML = r.el
+    ? "<b>Cálculo:</b> [ EL × 0,92 × 1,41 ] ÷ 240 ÷ horas de vigília &nbsp;=&nbsp; [ " +
+      nm(r.el*r.frac) + " × 0,92 × 1,41 ] ÷ 240 ÷ " + r.vig + " h &nbsp;=&nbsp; <b>" + n2(r.taxa) +
+      " mL/h</b>.<br>0,92 = biodisponibilidade · 1,41 = razão de peso molecular foslevodopa:levodopa · " +
+      "240 = mg de foslevodopa por mL. Não entram no EL: agonistas dopaminérgicos, inibidores da MAO-B e amantadina."
+    : "";
 }
 
 /* ---------- Copiar ---------- */
@@ -574,8 +795,15 @@ $("copiar").onclick = function(){
   L.push("  Taxa baixa ....... " + (r.pB ? n2(r.tB) + " mL/h (−" + r.pB + "%)" : "desativada"));
   L.push("  Taxa alta ........ " + (r.pA ? n2(r.tA) + " mL/h (+" + r.pA + "%)" : "desativada"));
   L.push("  Dose de ataque ... " + r.atTxt);
-  L.push("  Dose extra ....... " + (r.ex ? n1(r.ex).replace(".",",") + " mL (" + n1(r.ex*170) + " mg de levodopa)" : "não programada"));
+  L.push("  Dose extra ....... " + (r.ex ? n2(r.ex) + " mL (" + n1(r.ex*170) + " mg de levodopa)" : "não programada"));
   L.push("  Frascos/dia ...... " + r.fr);
+  if(r.avisos && r.avisos.length){
+    L.push("");
+    L.push("AVISOS");
+    r.avisos.forEach(function(a){
+      L.push("  " + (a[0] === "er" ? "[!] " : "[·] ") + a[1]);
+    });
+  }
   L.push("");
   L.push("Cálculo: [EL × 0,92 × 1,41] ÷ 240 ÷ horas de vigília — bula Anvisa, registro 198600023.");
   L.push("Calculadora de dose · Clínica DM Plus · " + new Date().toLocaleDateString("pt-BR"));
@@ -595,6 +823,190 @@ function fallback(txt, ok){
 }
 
 $("imprimir").onclick = function(){ window.print(); };
+
+/* ---------- Salvar em PDF — gerado no próprio navegador, sem passar pela impressora ---------- */
+/* As fontes padrão do PDF usam WinAnsi: alguns símbolos tipográficos não existem lá. */
+function asc(s){
+  return String(s).replace(/[−–—]/g,"-").replace(/→/g,">").replace(/≈/g,"~")
+                  .replace(/[""]/g,'"').replace(/['']/g,"'");
+}
+
+function gerarPDF(){
+  var r = window.__resumo;
+  if(!r || !r.el){ return; }
+  if(!window.jspdf || !window.jspdf.jsPDF){          /* offline ou CDN bloqueado */
+    alert("Não consegui montar o PDF (biblioteca não carregou, talvez sem internet).\n" +
+          "Vou abrir a caixa de impressão — escolha \"Salvar como PDF\" por lá.");
+    window.print(); return;
+  }
+  var doc = new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+  var NV=[17,47,69], TL=[71,150,145], TLE=[45,95,87], CZ=[85,85,85], TX=[34,34,34];
+  var L=15, R=195, y=18;
+
+  function fonte(peso, tam, cor){
+    doc.setFont("helvetica", peso); doc.setFontSize(tam);
+    doc.setTextColor(cor[0], cor[1], cor[2]);
+  }
+  function tit(txt){
+    y += 6; fonte("bold", 7.5, TLE); doc.text(asc(txt).toUpperCase(), L, y);
+    y += 1.6; doc.setDrawColor(185); doc.setLineWidth(0.2); doc.line(L, y, R, y); y += 4.2;
+  }
+  function linhaFina(yy){ doc.setDrawColor(219); doc.setLineWidth(0.15); doc.line(L, yy, R, yy); }
+
+  /* ---- cabeçalho ---- */
+  fonte("bold", 7.5, TLE); doc.text("CLÍNICA DM PLUS · NEUROLOGIA", L, y);
+  fonte("normal", 8.5, CZ);
+  var hoje = new Date();
+  doc.text(asc(hoje.toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})), R, y, {align:"right"});
+  doc.text(hoje.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}), R, y+4, {align:"right"});
+  y += 6.5;
+  fonte("bold", 14, NV); doc.text("Conversão para foslevodopa/foscarbidopa", L, y);
+  y += 4.6;
+  fonte("normal", 8.2, CZ);
+  doc.text("Infusão subcutânea contínua · método da bula Anvisa, registro 198600023", L, y);
+  y += 3; doc.setDrawColor(TL[0],TL[1],TL[2]); doc.setLineWidth(0.8); doc.line(L, y, R, y); y += 1;
+
+  /* ---- regime oral ---- */
+  tit("Regime oral de partida");
+  var C2=120, C3=150, C4=R;
+  fonte("bold", 7, CZ);
+  doc.text("APRESENTAÇÃO", L, y); doc.text("POR TOMADA", C2, y, {align:"right"});
+  doc.text("TOMADAS/DIA", C3, y, {align:"right"}); doc.text("EQUIVALENTE", C4, y, {align:"right"});
+  y += 1.6; doc.setDrawColor(150); doc.setLineWidth(0.25); doc.line(L, y, R, y); y += 4.2;
+
+  fonte("normal", 9, TX);
+  r.linhas.forEach(function(x){
+    doc.text(asc(x.nome), L, y);
+    doc.text(asc(x.qtd), C2, y, {align:"right"});
+    doc.text(String(x.tom), C3, y, {align:"right"});
+    doc.text(asc(x.sub), C4, y, {align:"right"});
+    y += 1.7; linhaFina(y); y += 4.2;
+  });
+  y += 0.6; doc.setDrawColor(110); doc.setLineWidth(0.3); doc.line(L, y-2.4, R, y-2.4);
+  fonte("bold", 9, TX);
+  doc.text(asc("Equivalente de levodopa" +
+    (r.comt !== 1 ? " · soma " + nm(r.bruto) + " mg × " + n2(r.comt) + " (" + r.comtNome + ")" : "")), L, y+1.4);
+  doc.text(asc(nm(r.el) + " mg"), C4, y+1.4, {align:"right"}); y += 2.2;
+
+  /* ---- parâmetros ---- */
+  tit("Parâmetros do cálculo");
+  fonte("normal", 9, TX);
+  doc.text(asc("Horas de vigília: " + r.vig + " h   ·   Fração do EL convertida: " +
+    Math.round(r.frac*100) + "%" + (r.frac !== 1 ? " (" + nm(r.el*r.frac) + " mg)" : "")), L, y); y += 4.6;
+  doc.text(asc("Conferência pela tabela da bula: EL ajustado para 16 h = " + nm(r.el16) +
+    " mg · faixa da tabela " + r.faixa + " mL/h"), L, y); y += 4.2;
+  if(r.temLP){ fonte("normal", 7.6, CZ);
+    doc.text("* linha de liberação prolongada, com fator 0,75 aplicado.", L, y); y += 3; }
+
+  /* ---- bomba ----
+     A coluna do meio é só número. Estado ("não programada", "desativada") vai
+     para a coluna de observação — assim nada transborda e a grade fica reta. */
+  tit("Programação da bomba (Vyafuser)");
+  var temAt = r.atTxt && r.atTxt !== "não programada";
+  var bomba = [
+    ["Taxa basal contínua", n2(r.taxa) + " mL/h", "programar em incrementos de 0,01 mL/h", true],
+    ["Taxa baixa", r.pB ? n2(r.tB) + " mL/h" : "",
+      r.pB ? "-" + r.pB + "% da basal · iniciar 2-3 h antes de dormir"
+           : "desativada · programar igual à basal", false],
+    ["Taxa alta", r.pA ? n2(r.tA) + " mL/h" : "",
+      r.pA ? "+" + r.pA + "% da basal · programar 1 h antes"
+           : "desativada · programar igual à basal", false],
+    ["Dose de ataque", temAt ? r.atTxt : "",
+      temAt ? "bloqueio 3-8 h · iniciar em OFF ou bomba parada > 3 h" : "não programada", false],
+    ["Dose extra", r.ex ? n2(r.ex) + " mL" : "",
+      r.ex ? n1(r.ex*170) + " mg de levodopa · bloqueio 1-24 h · máx. 1/hora" : "não programada", false],
+    ["Frascos por dia", String(r.fr),
+      "EL de " + nm(r.el) + " mg · 1 frasco = 1.700 mg de levodopa", false]
+  ];
+
+  var XV = 76, XO = 104, LH = 3.3;
+  fonte("normal", 7.6, CZ);
+  var obsQ = bomba.map(function(b){ return doc.splitTextToSize(asc(b[2]), R - XO); });
+  var maxL = Math.max.apply(null, obsQ.map(function(o){ return o.length; }));
+  var altL = Math.max(7.4, maxL * LH + 4.2);          /* mesma altura para todas as faixas */
+  var topo = y - 4.4;
+
+  bomba.forEach(function(b, i){
+    var rt = topo + i * altL, meio = rt + altL / 2;
+    if(b[3]){ doc.setFillColor(232,244,243); doc.rect(L-2, rt, R-L+4, altL, "F"); }
+    fonte("normal", 9, TX);   doc.text(asc(b[0]), L, meio + 1.3);
+    fonte("bold", 10.5, NV);  doc.text(asc(b[1]), XV, meio + 1.4);
+    fonte("normal", 7.6, CZ);
+    doc.text(obsQ[i], XO, meio + 1.1 - (obsQ[i].length - 1) * LH / 2);
+    linhaFina(rt + altL);
+  });
+  y = topo + bomba.length * altL + 2;
+
+  /* ---- avisos (os mesmos da tela; no papel eles importam mais) ---- */
+  (r.avisos || []).forEach(function(a){
+    var erro = a[0] === "er";
+    fonte("normal", 8, TX);
+    var tx = doc.splitTextToSize(asc(a[1]), R - L - 22);
+    var alt = tx.length * 3.5 + 4.4;
+    y += 3;
+    doc.setFillColor(erro ? 253 : 253, erro ? 238 : 243, erro ? 238 : 236);
+    doc.rect(L, y-3.4, R-L, alt, "F");
+    doc.setFillColor(erro ? 198 : 179, erro ? 40 : 84, erro ? 40 : 30);
+    doc.rect(L, y-3.4, 0.9, alt, "F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(6.8);
+    doc.setTextColor(erro ? 198 : 179, erro ? 40 : 84, erro ? 40 : 30);
+    doc.text(erro ? "ATENÇÃO" : "OBSERVAR", L+4, y);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8);
+    doc.setTextColor(erro ? 122 : 94, erro ? 31 : 51, erro ? 31 : 21);
+    doc.text(tx, L+22, y);
+    y += alt - 3.4;
+  });
+
+  /* ---- fórmula ---- */
+  y += 2.5;
+  fonte("normal", 7.8, TX);
+  var f1 = "Cálculo: [ EL × 0,92 × 1,41 ] ÷ 240 ÷ horas de vigília = [ " + nm(r.el*r.frac) +
+           " × 0,92 × 1,41 ] ÷ 240 ÷ " + r.vig + " h = " + n2(r.taxa) + " mL/h.";
+  var f2 = "0,92 = biodisponibilidade · 1,41 = razão de peso molecular foslevodopa:levodopa · " +
+           "240 = mg de foslevodopa por mL. Não entram no EL: agonistas dopaminérgicos, " +
+           "inibidores da MAO-B e amantadina.";
+  var ft = doc.splitTextToSize(asc(f1 + " " + f2), R - L - 7);
+  doc.setFillColor(242,247,250); doc.rect(L, y-3.6, R-L, ft.length*3.4 + 4, "F");
+  doc.setFillColor(TL[0],TL[1],TL[2]); doc.rect(L, y-3.6, 0.9, ft.length*3.4 + 4, "F");
+  doc.text(ft, L+4, y); y += ft.length*3.4 + 4;
+
+  /* ---- observações (pautado, para escrever à mão) ---- */
+  tit("Observações");
+  doc.setDrawColor(200); doc.setLineWidth(0.2);
+  for(var i=0; i<3; i++){ doc.line(L, y+2.5, R, y+2.5); y += 7.5; }
+
+  /* ---- assinaturas ---- */
+  y += 4; var larg = (R-L-20)/3;
+  ["Paciente (preencher à mão)","Conferido por","Data"].forEach(function(rot,i){
+    var x = L + i*(larg+10);
+    doc.setDrawColor(140); doc.setLineWidth(0.25); doc.line(x, y, x+larg, y);
+    fonte("normal", 7.6, CZ); doc.text(asc(rot), x, y+3.6);
+  });
+
+  /* ---- rodapé ---- */
+  y += 11; doc.setDrawColor(205); doc.setLineWidth(0.2); doc.line(L, y, R, y); y += 3.4;
+  fonte("normal", 6.4, CZ);
+  var rod = doc.splitTextToSize(asc(
+    "Esta folha não contém identificação de paciente — a calculadora não guarda, não envia e não grava " +
+    "nenhum dado. Qualquer identificação é anotada à mão por quem imprime. Ferramenta de apoio à decisão: " +
+    "não substitui o julgamento clínico individual nem a bula aprovada do medicamento. A responsabilidade " +
+    "pela prescrição é do médico assistente. Confira cada valor na tela do dispositivo antes de liberar o " +
+    "paciente. Calculadora de dose foslevodopa/foscarbidopa · Clínica DM Plus · " +
+    "rubensgcury.github.io/foslevodopa · Responsável técnico Dr. Rubens Gisbert Cury, CRM/SP 131445 · " +
+    "RQE 64840 · Licença CC BY-NC-ND 4.0."), R - L);
+  doc.text(rod, L, y);
+
+  var d = hoje.toISOString().slice(0,10);
+  doc.save("dose-foslevodopa-" + d + ".pdf");
+}
+
+$("pdf").onclick = function(){
+  var b = $("pdf"); b.textContent = "Gerando…";
+  setTimeout(function(){
+    try { gerarPDF(); } catch(e){ console.error(e); alert("Falhou ao gerar o PDF: " + e.message); }
+    b.textContent = "Salvar em PDF";
+  }, 20);
+};
 $("limpar").onclick = function(){
   semear(); $("comt").value = "1"; $("vig").value = 16; $("frac").value = "1";
   $("ataque").selectedIndex = 0; $("extra").value = "0.20";
