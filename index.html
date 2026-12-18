@@ -297,7 +297,7 @@ footer a{color:var(--tl-esc)}
           <option value="1">100% — conversão integral</option>
           <option value="0.6667">2/3 — segunda etapa após EL alto</option>
           <option value="0.5">50% — risco neuropsiquiátrico</option>
-          <option value="0.3333">1/3 — EL acima de 1.500 mg</option>
+          <option value="0.3333">1/3 — EL acima de 1.500 mg (padrão da clínica)</option>
         </select>
       </div>
     </div>
@@ -405,7 +405,7 @@ footer a{color:var(--tl-esc)}
     <div class="card"><div class="rot">Taxa alta</div><div class="v" id="c-alta">—<small> mL/h</small></div><div class="n" id="c-alta-n">—</div></div>
     <div class="card"><div class="rot">Dose de ataque</div><div class="v" id="c-ataque">—</div><div class="n">bloqueio 3–8 h</div></div>
     <div class="card"><div class="rot">Dose extra</div><div class="v" id="c-extra">—</div><div class="n">bloqueio 1–24 h</div></div>
-    <div class="card"><div class="rot">Frascos por dia</div><div class="v" id="c-frascos">—</div><div class="n" id="c-frascos-n">1 frasco = 1.700 mg de levodopa</div></div>
+    <div class="card"><div class="rot">Frascos por dia</div><div class="v" id="c-frascos">—</div><div class="n" id="c-frascos-n">1 frasco = 10 mL (1.700 mg de levodopa)</div></div>
   </div>
   <div class="acoes">
     <button class="btn btn-p" id="copiar">Copiar para o prontuário</button>
@@ -649,11 +649,11 @@ function calcular(){
   var fl = [];
   if(el){
     if(taxa < 0.15) fl.push(['er','!','<b>Abaixo do mínimo programável.</b> A bomba não aceita taxa menor que 0,15 mL/h. Reavaliar a indicação ou a conversão.']);
-    else if(taxa > 1.25) fl.push(['er','!','<b>Acima do máximo programável.</b> A bomba vai até 1,25 mL/h. Considerar conversão parcial com complemento oral.']);
-    else fl.push(['ok','✓','Dentro da faixa programável do Vyafuser (0,15 a 1,25 mL/h), em incrementos de 0,01 mL/h.']);
+    else if(taxa > 1.25) fl.push(['er','!','<b>Acima do máximo programável e da taxa máxima da bula.</b> A bomba vai até 1,25 mL/h e a bula não passa de 1,04 mL/h. Considerar conversão parcial com complemento oral.']);
+    else if(taxa > 1.04) fl.push(['er','!','<b>Acima da taxa máxima da bula (1,04 mL/h, ≈ 25 mL e ≈ 4.260 mg de levodopa por dia).</b> A bomba aceita até 1,25 mL/h, mas não se recomenda passar de 1,04. Considerar conversão parcial com complemento oral.']);
+    else fl.push(['ok','✓','Dentro da faixa da bula (0,15 a 1,04 mL/h), programável em incrementos de 0,01 mL/h.']);
 
-    if(el > 1700) fl.push(['al','!','<b>EL acima de 1.700 mg.</b> Necessário mais de um frasco por dia — seringa nova a cada frasco.']);
-    if(el > 1500 && frac === 1) fl.push(['al','!','<b>EL acima de 1.500 mg com conversão integral.</b> O padrão da clínica sugere iniciar com 1/3 do EL e avançar para 2/3 após um mês.']);
+    if(el > 1500 && frac === 1) fl.push(['al','!','<b>EL acima de 1.500 mg com conversão integral.</b> O padrão da clínica (não é da bula) sugere iniciar com 1/3 do EL e avançar para 2/3 após um mês.']);
     if(iF>=0 && FAIXAS[iF][2].indexOf("–")>0){
       var lim = FAIXAS[iF][2].split("–").map(function(s){ return parseFloat(s.replace(",",".")); });
       if(taxa < lim[0]-0.005 || taxa > lim[1]+0.005)
@@ -689,6 +689,7 @@ function calcular(){
   var fa = [];
   if(el && pB && tB < 0.15) fa.push(['er','!','A taxa baixa de <b>'+n2(tB)+' mL/h</b> fica abaixo do mínimo programável (0,15). Reduzir a porcentagem.']);
   if(el && pA && tA > 1.25) fa.push(['er','!','A taxa alta de <b>'+n2(tA)+' mL/h</b> passa do máximo programável (1,25). Reduzir a porcentagem.']);
+  else if(el && pA && tA > 1.04) fa.push(['er','!','A taxa alta de <b>'+n2(tA)+' mL/h</b> passa da taxa máxima da bula (1,04 mL/h). Reduzir a porcentagem.']);
   if(el && pB > 30) fa.push(['al','!','Redução acima de 30% — usar quando houver discinesia noturna importante ou histórico de alucinação, com reavaliação próxima.']);
   $("flags-alt").innerHTML = fa.map(function(f){
     return '<div class="flag '+f[0]+'"><span class="pt">'+f[1]+'</span><span>'+f[2]+'</span></div>';
@@ -707,15 +708,27 @@ function calcular(){
   $("c-ataque").innerHTML  = at ? atTxt.replace(" mL",'<small> mL</small>') : '—';
   $("c-extra").innerHTML   = ex ? n2(ex)+'<small> mL</small>' : '—';
 
-  var fr = el ? Math.ceil(el / 1700) : 0;
+  /* Frascos pelo volume de 24 h, nao pelo EL: a infusao corre 24 h e cada frasco tem 10 mL.
+     Vigilia na taxa basal, noite na taxa baixa (ou na basal, se a baixa estiver desativada). */
+  var noite = Math.max(0, 24 - vig);
+  var vol = el ? taxa * vig + (pB ? tB : taxa) * noite : 0;
+  var fr = el ? Math.max(1, Math.ceil((vol - 1e-9) / 10)) : 0;
+  var folga = el ? fr * 10 - vol : 0;
+  var nEx = (el && ex) ? Math.floor((folga + 1e-9) / ex) : 0;
+  var volTxt = el ? "volume previsto " + n1(vol) + " mL em 24 h · 1 frasco = 10 mL" : "1 frasco = 10 mL (1.700 mg de levodopa)";
+  var folgaTxt = el ? (ex ? "sobram " + n1(folga) + " mL, " + (nEx > 10 ? "mais de 10 doses extras" : "cerca de " + nEx + " dose" + (nEx===1?"":"s") + " extra" + (nEx===1?"":"s"))
+                            : "sobram " + n1(folga) + " mL") : "";
   $("c-frascos").innerHTML = el ? fr + '<small> por dia</small>' : '—';
-  $("c-frascos-n").textContent = el
-    ? "EL de " + nm(el) + " mg · 1 frasco = 1.700 mg de levodopa"
-    : "1 frasco = 1.700 mg de levodopa";
+  $("c-frascos-n").textContent = el ? volTxt + " · " + folgaTxt : volTxt;
+  if(el && fr > 1){
+    avisos.push(['al', 'Volume previsto de ' + n1(vol) + ' mL em 24 h: são necessários ' + fr + ' frascos por dia, com seringa nova a cada frasco.']);
+    $("flags-taxa").innerHTML += '<div class="flag al"><span class="pt">!</span><span><b>Volume previsto de ' + n1(vol)
+      + ' mL em 24 h.</b> São necessários ' + fr + ' frascos por dia, com seringa nova a cada frasco.</span></div>';
+  }
 
   window.__resumo = {el:el, bruto:bruto, comt:comt, comtNome:comtNome, vig:vig, frac:frac,
     taxa:taxa, el16:el16, faixa:(iF>=0?FAIXAS[iF][2]:""), atTxt:atTxt, ex:ex,
-    pB:pB, tB:tB, pA:pA, tA:tA, fr:fr, linhas:linhas, avisos:avisos,
+    pB:pB, tB:tB, pA:pA, tA:tA, fr:fr, vol:vol, volTxt:volTxt, folgaTxt:folgaTxt, linhas:linhas, avisos:avisos,
     temLP:linhas.some(function(x){return /\*$/.test(x.sub);})};
 
   montarFolha();
@@ -758,7 +771,7 @@ function montarFolha(){
     ["Dose extra", r.ex ? n2(r.ex) + " mL" : "não programada",
       r.ex ? n1(r.ex*170) + " mg de levodopa · bloqueio 1–24 h · máx. 1 por hora" : "", false],
     ["Frascos por dia", r.el ? String(r.fr) : "—",
-      r.el ? "EL de " + nm(r.el) + " mg · 1 frasco = 1.700 mg de levodopa" : "", false]
+      r.el ? r.volTxt + " · " + r.folgaTxt : "", false]
   ];
   $("f-bomba").innerHTML = bomba.map(function(b){
     return "<tr" + (b[3] ? " class='destaque-l'" : "") + "><td class='k'>" + b[0] +
@@ -796,7 +809,7 @@ $("copiar").onclick = function(){
   L.push("  Taxa alta ........ " + (r.pA ? n2(r.tA) + " mL/h (+" + r.pA + "%)" : "desativada"));
   L.push("  Dose de ataque ... " + r.atTxt);
   L.push("  Dose extra ....... " + (r.ex ? n2(r.ex) + " mL (" + n1(r.ex*170) + " mg de levodopa)" : "não programada"));
-  L.push("  Frascos/dia ...... " + r.fr);
+  L.push("  Frascos/dia ...... " + r.fr + "  (" + r.volTxt + "; " + r.folgaTxt + ")");
   if(r.avisos && r.avisos.length){
     L.push("");
     L.push("AVISOS");
@@ -916,7 +929,7 @@ function gerarPDF(){
     ["Dose extra", r.ex ? n2(r.ex) + " mL" : "",
       r.ex ? n1(r.ex*170) + " mg de levodopa · bloqueio 1-24 h · máx. 1/hora" : "não programada", false],
     ["Frascos por dia", String(r.fr),
-      "EL de " + nm(r.el) + " mg · 1 frasco = 1.700 mg de levodopa", false]
+      r.volTxt + " · " + r.folgaTxt, false]
   ];
 
   var XV = 76, XO = 104, LH = 3.3;
